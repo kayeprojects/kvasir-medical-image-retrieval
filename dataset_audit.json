@@ -1,0 +1,17 @@
+{
+  "root": ".tmp_laporan_progress\\experiment\\data\\kvasir-dataset",
+  "images": 4000,
+  "class_counts": {
+    "dyed-lifted-polyps": 500,
+    "dyed-resection-margins": 500,
+    "esophagitis": 500,
+    "normal-cecum": 500,
+    "normal-pylorus": 500,
+    "normal-z-line": 500,
+    "polyps": 500,
+    "ulcerative-colitis": 500
+  },
+  "exact_duplicate_groups": 4,
+  "images_in_duplicate_groups": 8,
+  "duplicate_groups_crossing_split": 0
+}

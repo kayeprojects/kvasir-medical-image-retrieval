@@ -1,0 +1,13 @@
+# Caches, archives, images, docs, and secrets (code-only repository)
+__pycache__/
+*.pyc
+.torchcache/
+data/
+*.zip
+*.jpg
+*.jpeg
+*.png
+*.docx
+*.pdf
+.env
+.env.*
