@@ -3,12 +3,15 @@
 <meta charset="utf-8">
 <title>Local Kvasir image viewer</title>
 <style>
-body{font:14px system-ui,sans-serif;color:#172f38;margin:0}
-label{display:block;background:#eff5f4;padding:14px;border-radius:8px}
+body{font:14px "Helvetica Neue",Helvetica,Arial,sans-serif;color:#172126;margin:0;background:#fff}
+label{display:block;background:#edf2ff;padding:16px;border:1px solid #dce2e7;border-radius:8px;line-height:1.6}
 input{display:block;margin-top:8px}
-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px}
-figure{margin:0}img{width:100%;aspect-ratio:1;object-fit:contain;background:#11282d}
-figcaption{font-weight:600;margin:3px 0}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+figure{margin:0;padding:10px;border:1px solid #dce2e7;border-radius:8px}
+img{width:100%;aspect-ratio:1;object-fit:contain;background:#172126;border-radius:5px}
+figcaption{font-weight:600;margin:0 0 8px;font-variant-numeric:tabular-nums}
+p{color:#5d6a74;line-height:1.6}
+input{max-width:100%}input:focus-visible{outline:3px solid #2458d3;outline-offset:3px}
 </style>
 <label>View the current query and ranked images from your local kvasir-dataset folder
 <input type="file" id="folder" webkitdirectory multiple></label>
