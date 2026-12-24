@@ -4,6 +4,8 @@ This repository evaluates content-based retrieval of gastrointestinal endoscopy 
 
 [Research protocol](docs/METHODS.md) · [Executable notebook](Kvasir_Retrieval.ipynb) · [Code Ocean setup](docs/CAPSULE.md) · [Streamlit instructions](docs/STREAMLIT.md)
 
+See the [public file policy](docs/PUBLIC_FILES.md) before committing new material. Private manuscripts, course submissions and reference-manager libraries belong outside this repository.
+
 ## Principal finding
 
 On the fixed Kvasir v1 partition, channel-wise HSV fusion improved mean average precision by **0.03401** over frozen ResNet-50. Joint HSV fusion reduced it by **0.01715**. The advantage depends on the descriptor and ranking depth. At K = 5, S3 retrieved 2,991 relevant items across all queries and S5 retrieved 2,990.
