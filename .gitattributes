@@ -1,0 +1,8 @@
+* text=auto
+*.py text eol=lf
+*.csv text eol=lf
+*.ipynb text eol=lf
+run text eol=lf
+*.npz binary
+*.webp binary
+*.png binary

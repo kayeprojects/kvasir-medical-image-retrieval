@@ -1,0 +1,19 @@
+{
+  "python": "3.14.2",
+  "numpy": "2.4.6",
+  "queries": 800,
+  "gallery": 3200,
+  "duplicate_groups": 4,
+  "cross_split_groups": 0,
+  "features_sha256": "3207bf509d97f39fe40e12f8d075f0a574c41c791c4abd3588baaa5a37ca21e6",
+  "maximum_absolute_difference_across_45_rows": {
+    "P@5": 0.0,
+    "P@10": 0.0,
+    "P@20": 0.0,
+    "R@5": 0.0,
+    "R@10": 0.0,
+    "R@20": 0.0,
+    "mAP": 1.914267972191741e-06
+  },
+  "seconds": 5.189236400008667
+}

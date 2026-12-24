@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Local Kvasir image viewer</title>
+<style>
+body{font:14px system-ui,sans-serif;color:#172f38;margin:0}
+label{display:block;background:#eff5f4;padding:14px;border-radius:8px}
+input{display:block;margin-top:8px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px}
+figure{margin:0}img{width:100%;aspect-ratio:1;object-fit:contain;background:#11282d}
+figcaption{font-weight:600;margin:3px 0}
+</style>
+<label>View the current query and ranked images from your local kvasir-dataset folder
+<input type="file" id="folder" webkitdirectory multiple></label>
+<p role="status" id="message">Image selection is optional. Ranking scores are available below.</p>
+<section id="grid"></section>
+<script>
+const wanted = __FILES__;
+const grid = document.getElementById("grid");
+const message = document.getElementById("message");
+let urls = [];
+document.getElementById("folder").addEventListener("change", event => {
+  urls.forEach(url => URL.revokeObjectURL(url));
+  urls = [];
+  grid.replaceChildren();
+  const files = new Map();
+  for (const file of event.target.files) {
+    const key = file.webkitRelativePath.split("/").slice(-2).join("/");
+    if (wanted.includes(key) && /\.jpe?g$/i.test(key)) files.set(key, file);
+  }
+  if (files.size !== wanted.length) {
+    message.textContent = "Select the Kvasir v1 directory containing all eight class folders.";
+    return;
+  }
+  message.textContent = "Local files matched by class and filename. Image contents are not verified.";
+  wanted.forEach((key, i) => {
+    const figure = document.createElement("figure");
+    const caption = document.createElement("figcaption");
+    caption.textContent = i === 0 ? "Query" : "Rank " + i;
+    const img = document.createElement("img");
+    img.alt = caption.textContent + " · " + key.split("/")[0];
+    img.src = URL.createObjectURL(files.get(key));
+    urls.push(img.src);
+    figure.append(caption, img);
+    grid.append(figure);
+  });
+});
+</script>
+</html>

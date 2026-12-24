@@ -1,32 +1,59 @@
-# Hasil eksperimen image retrieval Kvasir v1
+# Comparative Image Retrieval on Kvasir v1 Using HSV Histograms, Frozen ResNet-50, and Feature Fusion
 
-## Ringkasan
-Eksperimen benar-benar dijalankan pada Kvasir v1 resmi, bukan angka simulasi. Audit menemukan 4.000 gambar, 8 kelas dengan 500 gambar per kelas. Split tetap menggunakan seed 42, 100 query dan 400 gallery per kelas (800 query, 3.200 gallery). Gambar identik biner dideteksi menggunakan SHA-256; empat kelompok duplikat (8 file) dijaga tetap di sisi split yang sama, sehingga tidak ada kelompok duplikat melintasi query-gallery.
+This repository evaluates content-based retrieval of gastrointestinal endoscopy images. The question is whether adding colour information improves a fixed ResNet-50 ranking, and whether the answer changes with the representation of colour.
 
-Relevansi ditetapkan sebagai label kelas/folder yang sama. P@K = jumlah gambar relevan di K hasil teratas dibagi K. R@K menggunakan jumlah gambar relevan di gallery sebagai denominator. AP dihitung dari seluruh urutan gallery, kemudian dirata-ratakan atas semua query menjadi mAP.
+[Research protocol](docs/METHODS.md) · [Executable notebook](Kvasir_Retrieval.ipynb) · [Code Ocean setup](docs/CAPSULE.md) · [Streamlit instructions](docs/STREAMLIT.md)
 
-## Skenario
-- S1: histogram warna HSV 16×8×8; cosine similarity.
-- S2: fitur pooled 2.048 dimensi ResNet-50 pretrained ImageNet-1K V2, bobot dibekukan; cosine similarity. Tidak ada fine-tuning atau kepala klasifikasi yang dilatih.
-- S3: konkatenasi berbobot sama dari histogram HSV dan fitur ResNet-50 yang masing-masing dinormalisasi L2, lalu normalisasi ulang; cosine similarity.
+## Principal finding
 
-## Skor keseluruhan
-| Skenario | P@5 | P@10 | P@20 | R@5 | R@10 | R@20 | mAP |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| S1 HSV | 0.5738 | 0.5560 | 0.5360 | 0.0072 | 0.0139 | 0.0268 | 0.3587 |
-| S2 ResNet-50 | 0.7478 | 0.7239 | 0.6967 | 0.0093 | 0.0181 | 0.0348 | 0.4516 |
-| S3 Fusi | 0.7022 | 0.6819 | 0.6533 | 0.0088 | 0.0170 | 0.0327 | 0.4344 |
+On the fixed Kvasir v1 partition, channel-wise HSV fusion improved mean average precision by **0.03401** over frozen ResNet-50. Joint HSV fusion reduced it by **0.01715**. The advantage depends on the descriptor and ranking depth. At K = 5, S3 retrieved 2,991 relevant items across all queries and S5 retrieved 2,990.
 
-S2 mendapatkan nilai terbaik pada semua metrik agregat. Fusi S3 lebih baik daripada HSV S1, tetapi tidak mengungguli S2.
+The table reports the [original Colab experiment](results/reference/retrieval_metrics.csv), rounded to five decimal places. Each row uses 800 queries and the same 3,200-image gallery.
 
-## Kondisi komputasi dan batas klaim
-Dijalankan pada Windows 11 dengan CPU saja (8 thread), Python 3.14.2, PyTorch 2.15.0+cpu, torchvision 0.29.2+cpu, batch size 32; GPU tidak digunakan. Ini hasil satu split tetap dan relevansi berbasis kelas, sehingga bukan klaim performa klinis atau generalisasi lintas institusi. Hasil paper lain tidak dibandingkan langsung karena split, protokol, dan definisi relevansinya mungkin berbeda.
+| ID | Representation | Dimensions | P@5 | P@10 | P@20 | mAP |
+|---|---|---:|---:|---:|---:|---:|
+| S1 | Joint HSV | 1,024 | 0.57375 | 0.55600 | 0.53600 | 0.35870 |
+| S2 | Channel-wise HSV | 32 | 0.61250 | 0.59100 | 0.57213 | 0.40314 |
+| S3 | Frozen ResNet-50 | 2,048 | 0.74775 | 0.72388 | 0.69669 | 0.45159 |
+| S4 | Joint HSV and ResNet-50 | 3,072 | 0.70225 | 0.68188 | 0.65325 | 0.43444 |
+| S5 | Channel-wise HSV and ResNet-50 | 2,080 | 0.74750 | 0.72588 | 0.69813 | 0.48560 |
 
-## Berkas
-- `retrieval_metrics.csv` / `.json`: metrik agregat dan per kelas beserta konfigurasi runtime.
-- `dataset_audit.json`: hitungan gambar dan audit duplikat.
-- `split_manifest.csv`: penetapan query/gallery setiap berkas; kolom path menunjuk lokasi dataset saat eksperimen dijalankan.
-- `retrieval_examples.csv`: 5 hasil teratas dari sampel query untuk setiap skenario; path juga menunjuk lokasi dataset saat eksperimen.
-- `run_kvasir_retrieval.py`: skrip evaluasi, membutuhkan arsip dataset resmi serta dependensi Python/PyTorch yang tercatat di JSON.
+![Recomputed overall and class-specific retrieval performance](results/reproduced/comparison.png)
 
-Dataset resmi dan sitasi dataset: [Kvasir v1 – Simula](https://datasets.simula.no/kvasir/); Pogorelov et al., “KVASIR: A Multi-Class Image Dataset for Computer Aided Gastrointestinal Disease Detection,” MMSys 2017, DOI [10.1145/3083187.3083212](https://doi.org/10.1145/3083187.3083212).
+## Run locally
+
+Use a fresh Python 3.12 environment in the repository root. The application reads the saved CPU rankings. The public version displays identifiers, scores and labels. Select the extracted Kvasir v1 directory in the local viewer to inspect the corresponding images without uploading them. A private research installation with locally generated contact sheets displays previews automatically.
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+The public repository excludes the feature archive, contact sheets and original images. For a new evaluation or notebook run, first follow [Feature reconstruction](docs/METHODS.md#feature-reconstruction) and place the generated features.npz under assets/. The private research package already contains these inputs. Run `python -m src.evaluation` to recompute all metrics. The notebook follows the same evaluation path.
+
+## Evidence and verification
+
+| File or directory | Interpretation |
+|---|---|
+| [results/reference](results/reference) | Colab exports, including the T4 environment, split and original measurements |
+| assets/audit.json (local) | Independent descriptor extraction, checkpoint hash and duplicate audit |
+| assets/features.npz (local) | Three normalized feature matrices, split mask, relative image keys and content hashes |
+| [results/reproduced](results/reproduced) | New rankings, per-query scores, class summaries, comparison figure and run metadata |
+| [Signed differences](results/reproduced/delta_retrieval_metrics.csv) | Reproduction minus the reference for every overall and class metric |
+| [Top-ten decisions](results/reproduced/class_metrics_K10.csv) | Counts over query–gallery pairs, grouped by query class |
+| [tests](tests) | Metric definitions, archive integrity and Streamlit interaction checks |
+
+```bash
+python -m unittest discover -s tests -v
+python tests/check_app.py
+# After local feature and preview reconstruction
+python tests/check_release.py
+```
+
+The [run record](results/reproduced/run.json) reports the maximum absolute differences across the 45 metric rows. The archive check flags deviations of 0.005 or larger for investigation. This engineering check does not establish statistical equivalence.
+
+## Dataset attribution and scope
+
+K. Pogorelov et al., “KVASIR: A Multi-Class Image Dataset for Computer Aided Gastrointestinal Disease Detection,” *ACM MMSys*, 2017, pp. 164–169. [doi:10.1145/3083187.3083212](https://doi.org/10.1145/3083187.3083212).
+
+[Simula's terms](https://datasets.simula.no//kvasir/) restrict Kvasir use to research and education. Other uses, including commercial use, require prior written permission. Local previews support inspection and are never used for extraction. The original image archive and model checkpoint are excluded. Folder labels provide a reproducible proxy for relevance. This project has no diagnostic application.

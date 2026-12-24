@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite this research software and the Kvasir dataset paper when using the experiment."
+title: "Comparative Image Retrieval on Kvasir v1 Using HSV Histograms, Frozen ResNet-50, and Feature Fusion"
+type: software
+authors:
+  - family-names: Rofiq
+    given-names: Rifky
+repository-code: "https://github.com/kayeprojects/kvasir-medical-image-retrieval"
+keywords:
+  - content-based image retrieval
+  - Kvasir
+  - endoscopy
+  - ResNet-50
+  - HSV
