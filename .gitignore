@@ -106,3 +106,10 @@ secrets*
 .ruff_cache/
 venv/
 env/
+
+# Personal deployment guides and capsule packaging stay in the private workspace.
+/codeocean/
+/requirements-rebuild.txt
+/docs/CAPSULE.md
+/docs/STREAMLIT.md
+/docs/PUBLIC_FILES.md

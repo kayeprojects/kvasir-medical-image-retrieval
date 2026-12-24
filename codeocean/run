@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-cd "$(dirname "$0")"
-export KVASIR_REFERENCE="../data/reference"
-export MPLBACKEND=Agg
-export OPENBLAS_NUM_THREADS=2
-export OMP_NUM_THREADS=2
-python -m src.evaluation --features ../data/features.npz --output ../results

@@ -12,16 +12,15 @@ import sys
 ROOT_FILES = {
     ".gitattributes", ".gitignore", "CITATION.cff", "Kvasir_Retrieval.ipynb",
     "README.md", "app.py", "local_gallery.html", "requirements.txt",
-    "requirements-rebuild.txt",
 }
 EXACT_FILES = {
     ".streamlit/config.toml", ".github/workflows/public-files.yml",
-    "codeocean/build.py", "codeocean/requirements.txt", "codeocean/run",
+    "docs/METHODS.md",
     "results/reproduced/comparison.png",
 }
 EXTENSIONS = {
     "src": {".py"}, "tests": {".py"}, "scripts": {".py"},
-    "docs": {".md"}, "results/reference": {".csv", ".json"},
+    "results/reference": {".csv", ".json"},
     "results/reproduced": {".csv", ".json"},
 }
 FORBIDDEN = re.compile(

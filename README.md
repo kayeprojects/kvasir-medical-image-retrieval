@@ -2,9 +2,7 @@
 
 This repository evaluates content-based retrieval of gastrointestinal endoscopy images. The question is whether adding colour information improves a fixed ResNet-50 ranking, and whether the answer changes with the representation of colour.
 
-[Research protocol](docs/METHODS.md) · [Executable notebook](Kvasir_Retrieval.ipynb) · [Code Ocean setup](docs/CAPSULE.md) · [Streamlit instructions](docs/STREAMLIT.md)
-
-See the [public file policy](docs/PUBLIC_FILES.md) before committing new material. Private manuscripts, course submissions and reference-manager libraries belong outside this repository.
+[Research protocol](docs/METHODS.md) · [Executable notebook](Kvasir_Retrieval.ipynb)
 
 ## Principal finding
 

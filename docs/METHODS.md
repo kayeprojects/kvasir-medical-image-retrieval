@@ -42,13 +42,14 @@ This is a descriptive comparison on one split. The alternative descriptor was ex
 Obtain [Kvasir version 1](https://datasets.simula.no//kvasir/) and the [official ImageNet-1K V2 checkpoint](https://download.pytorch.org/models/resnet50-11ad3fa6.pth). Place both outside the repository. The archive must contain kvasir-dataset followed by class directories. Run from the repository root.
 
 ```bash
-python -m pip install -r requirements-rebuild.txt
+python -m pip install -r requirements.txt
+python -m pip install torch torchvision
 python -m src.features ../kvasir-v1.zip ../resnet50-11ad3fa6.pth ../rebuilt --previews ../private_previews
 python -m src.evaluation --features ../rebuilt/features.npz --output ../new-results
 python -m src.previews ../private_previews ../rebuilt/sheets
 ```
 
-For local app and notebook use, copy the contents of ../rebuilt into the repository's ignored assets directory. The extractor checks the checkpoint SHA-256 digest and image membership before inference. The optional previews are for visual inspection. Use a matched torch and torchvision pair for the selected platform. Record the hardware, package versions and extraction time separately for each run.
+For local app and notebook use, copy the contents of ../rebuilt into the repository's ignored assets directory. Install nbformat and ipykernel if you need to execute the notebook. PyTorch and Torchvision are required only for image feature extraction. The Streamlit app uses the recorded rankings with the packages in requirements.txt. The extractor checks the checkpoint SHA-256 digest and image membership before inference. The optional previews are for visual inspection. Use a matched torch and torchvision pair for the selected platform. Record the hardware, package versions and extraction time separately for each run.
 
 ## References
 
