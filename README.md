@@ -20,6 +20,10 @@ The table reports the [original Colab experiment](results/reference/retrieval_me
 
 ![Recomputed overall and class-specific retrieval performance](results/reproduced/comparison.png)
 
+## Live app
+
+Open the [public Streamlit demo](https://kvasir-medical-ir-rifkyrofiq.streamlit.app/). The [availability workflow](https://github.com/kayeprojects/kvasir-medical-image-retrieval/actions/workflows/streamlit-availability.yml) visits every six hours, uses Streamlit's public wake button if needed, and verifies that the ranked gallery renders. GitHub can delay a run or disable the schedule after 60 days of repository inactivity. Visitors can also wake the app from its Streamlit page.
+
 ## Run locally
 
 On Windows, double-click **Start Image Lab.cmd** in the app folder. Keep its terminal open while using the browser. The launcher also detects an existing `kvasir-v1.zip` one directory above the app. If dependencies are missing, run the installation command printed by the launcher, then open it again.

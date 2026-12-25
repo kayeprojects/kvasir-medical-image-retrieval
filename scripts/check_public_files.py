@@ -15,6 +15,7 @@ ROOT_FILES = {
 }
 EXACT_FILES = {
     ".streamlit/config.toml", ".github/workflows/public-files.yml",
+    ".github/workflows/streamlit-availability.yml",
     "docs/METHODS.md",
     "results/reproduced/comparison.png",
 }
