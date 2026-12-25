@@ -22,7 +22,11 @@ The table reports the [original Colab experiment](results/reference/retrieval_me
 
 ## Run locally
 
-Use a fresh Python 3.12 environment in the repository root. The application reads the saved CPU rankings. The public version displays identifiers, scores and labels. Select the extracted Kvasir v1 directory in the local viewer to inspect the corresponding images without uploading them. A private research installation with locally generated contact sheets displays previews automatically.
+On Windows, double-click **Start Image Lab.cmd** in the app folder. Keep its terminal open while using the browser. The launcher also detects an existing `kvasir-v1.zip` one directory above the app. If dependencies are missing, run the installation command printed by the launcher, then open it again.
+
+Use a fresh Python 3.12 environment in the repository root. In **Retrieval**, select a class, query, feature representation and cutoff. Select **Compare** below any result to inspect it beside the query. **Evaluation** includes both the Colab and reproduced metrics. The **Dark mode** switch applies across all three views.
+
+The app reads its rankings from the saved CPU evaluation. For display it uses a local original archive when `KVASIR_ARCHIVE` points to the Kvasir v1 ZIP, then locally generated contact sheets if present. A clean deployment fetches individual previews from the [MaTU-30 mirror](https://huggingface.co/datasets/Nousphera/MaTU-30). Its collection includes all 4,000 study images. The [preview manifest](results/reference/preview_manifest.csv) maps each original filename and SHA-256 digest to a mirror record. The app checks this identity before displaying the mirror’s resized copy. If the image service is unavailable, the local folder viewer can display extracted images in the browser.
 
 ```bash
 python -m pip install -r requirements.txt

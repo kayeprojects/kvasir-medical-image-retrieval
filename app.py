@@ -1,18 +1,17 @@
 """Educational browser for the fixed Kvasir v1 retrieval experiment."""
 import json
 import pandas as pd
-from PIL import Image
+from concurrent.futures import ThreadPoolExecutor
+import zipfile
 import streamlit as st
 import streamlit.components.v1 as components
 
 from src.dataset import ROOT, REFERENCE, partition
-from src.previews import SIZE, SIDE
+from src.archive_images import picture
 from src.retrieval import SCENARIOS, CUTOFFS
-from src.ui import header
+from src.ui import header, section, tile
 
 RESULTS = ROOT / "results/reproduced"
-SHEETS = ROOT / "assets/sheets"
-HAS_PREVIEWS = all((SHEETS / f"{n:02d}.webp").is_file() for n in range(40))
 NAMES = ["S1 · Joint HSV", "S2 · Channel-wise HSV", "S3 · Frozen ResNet-50",
          "S4 · Joint HSV + ResNet-50", "S5 · Channel-wise HSV + ResNet-50"]
 METHODS = dict(zip(NAMES, SCENARIOS))
@@ -27,14 +26,6 @@ def tables():
     top = pd.read_csv(RESULTS / "top20.csv").set_index(["scenario", "query"]).sort_index()
     per_query = pd.read_csv(RESULTS / "per_query.csv").set_index(["scenario", "query"])
     return keys, mask, top, per_query
-
-
-@st.cache_data(max_entries=160)
-def preview(index):
-    number, offset = divmod(int(index), SIDE**2)
-    x, y = (offset % SIDE) * SIZE, (offset // SIDE) * SIZE
-    with Image.open(ROOT / f"assets/sheets/{number:02d}.webp") as sheet:
-        return sheet.crop((x, y, x + SIZE, y + SIZE))
 
 
 def display_label(label):
@@ -52,61 +43,67 @@ def local_gallery(paths):
         components.html(html, height=340, scrolling=True)
 
 
+def load_picture(item):
+    index, key = item
+    try:
+        return index, picture(index, key)
+    except (OSError, EOFError, ValueError, KeyError, TypeError, zipfile.BadZipFile):
+        return index, None
+
+
+@st.dialog("Image comparison", width="large")
+def compare_images(images, labels, q, row):
+    for panel, index in zip(st.columns(2), (q, row.gallery)):
+        with panel:
+            tile(images[index], index, display_label(labels[index]),
+                 row.rank if index != q else None, row.cosine if index != q else None)
+    st.caption("Query and match share a dataset label." if row.relevant
+               else "Query and match have different dataset labels.")
+
+
 def retrieval():
     keys, mask, top, per_query = tables()
     labels = [key.split("/")[0] for key in keys]
-    with st.container(key="controls"):
-        st.subheader("Build a retrieval")
-        a, b, c, d = st.columns([1.3, 1, 1.8, .75])
-        label = a.selectbox("Query class", sorted(set(labels)), format_func=display_label)
+    left, right = st.columns([3, 7], gap="medium")
+    with left, st.container(key="queryrail"):
+        section("Query image", "800 queries")
+        query_slot = st.empty()
+        label = st.selectbox("Query class", sorted(set(labels)), format_func=display_label)
         options = [i for i, flag in enumerate(mask) if flag and labels[i] == label]
-        q = b.selectbox("Query image", options, format_func=lambda i: f"ID {i:04d}")
-        scenario = METHODS[c.selectbox("Feature representation", NAMES, index=4)]
-        k = d.selectbox("Top K", CUTOFFS, index=1)
-    selected = top.loc[(scenario, q)].sort_values("rank").head(k).copy()
-    record = per_query.loc[(scenario, q)]
-    query_panel, scores_panel = st.columns([1.15, 2])
-    with query_panel, st.container(key="query"):
-        image, caption = st.columns([1, 2])
-        if HAS_PREVIEWS:
-            image.image(preview(q), width=112)
-        else:
-            image.caption("Query ID")
-            image.subheader(f"{q:04d}")
-        caption.markdown(f'<p class="method-label">{CODES[scenario]} / Active query</p>', unsafe_allow_html=True)
-        caption.markdown(f"**{display_label(label)}**")
-        caption.caption(f"{int(selected.relevant.sum())} of {k} results share the query label.")
-    with scores_panel, st.container(key="scores"):
-        st.subheader("Query performance")
-        prec, recall, ap = st.columns(3)
-        prec.metric(f"Precision@{k}", f"{record[f'P@{k}']:.4f}")
-        recall.metric(f"Recall@{k}", f"{record[f'R@{k}']:.4f}")
-        ap.metric("Full-gallery AP", f"{record['AP']:.4f}")
-        st.caption("Recall uses 400 relevant gallery images. AP includes the complete ranking.")
-    st.subheader("Ranked gallery")
-    st.caption("Ordered by cosine similarity. A match means the folder labels agree.")
-    if not HAS_PREVIEWS:
-        with st.expander("View images from your local Kvasir folder"):
-            st.caption("Select the extracted kvasir-dataset folder to view this query and its matches. "
-                       "Images stay in your browser. Select the folder again after changing a query.")
-            local_gallery([keys[q]] + [keys[i] for i in selected.gallery])
-    for start in range(0, k, 5):
-        columns = st.columns(5)
-        for column, row in zip(columns, selected.iloc[start:start+5].itertuples()):
-            with column, st.container(key=f"match-{row.rank}"):
-                if HAS_PREVIEWS:
-                    st.image(preview(row.gallery), width="stretch")
-                else:
-                    st.caption(f"Gallery ID {row.gallery:04d}")
-                st.markdown(f'<div class="rank-score"><strong>{row.rank:02d}</strong>'
-                            f'<span>{row.cosine:.4f} cosine</span></div>', unsafe_allow_html=True)
-                st.caption(display_label(labels[row.gallery]))
-                st.markdown('<span class="match-status yes">Same label</span>' if row.relevant else
-                            '<span class="match-status no">Different label</span>', unsafe_allow_html=True)
-    selected["query_file"] = keys[q]
-    selected["gallery_file"] = [keys[i] for i in selected.gallery]
-    st.download_button("Download this ranking", selected.reset_index().to_csv(index=False),
-                       f"{CODES[scenario]}-query-{q}-top-{k}.csv", mime="text/csv")
+        q = st.selectbox("Query image ID", options, format_func=lambda i: f"ID {i:04d}")
+        scenario = METHODS[st.selectbox("Feature representation", NAMES, index=4)]
+        k = st.selectbox("Top K", CUTOFFS, index=1)
+        selected = top.loc[(scenario, q)].sort_values("rank").head(k).copy()
+        record = per_query.loc[(scenario, q)]
+        ids = [q, *selected.gallery]
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            images = dict(pool.map(load_picture, [(i, keys[i]) for i in ids]))
+        with query_slot.container():
+            tile(images[q], q, display_label(label))
+            st.markdown('<a class="lab-jump" href="#ranked-gallery">View ranked images ↓</a>',
+                        unsafe_allow_html=True)
+        section("Query performance", CODES[scenario])
+        metrics = [(f"P@{k}", record[f"P@{k}"]), (f"R@{k}", record[f"R@{k}"]), ("AP", record["AP"])]
+        cells = "".join(f'<div><span class="lab-small">{name}</span><strong>{value:.4f}</strong></div>'
+                        for name, value in metrics)
+        st.markdown(f'<div class="lab-metrics">{cells}</div>', unsafe_allow_html=True)
+        st.caption(f"{int(selected.relevant.sum())} of {k} share the query label. Recall uses 400 "
+                   "relevant gallery images. AP uses the full ranking.")
+        selected["query_file"] = keys[q]
+        selected["gallery_file"] = [keys[i] for i in selected.gallery]
+        st.download_button("Download ranking CSV", selected.reset_index().to_csv(index=False),
+                           f"{CODES[scenario]}-query-{q}-top-{k}.csv", mime="text/csv")
+    with right, st.container(key="gallery"):
+        section("Ranked gallery", f"Top {k} / 3,200")
+        if any(data is None for data in images.values()):
+            with st.expander("Open a local Kvasir folder to view missing previews"):
+                local_gallery([keys[i] for i in ids])
+        with st.container(key="matches"):
+            for row in selected.itertuples():
+                with st.container(key=f"tile_{row.rank}"):
+                    tile(images[row.gallery], row.gallery, display_label(labels[row.gallery]), row.rank, row.cosine)
+                    if st.button(f"Compare #{row.rank:02d} \u2197", key=f"compare_{row.rank}"):
+                        compare_images(images, labels, q, row)
 
 
 def comparison():
@@ -174,10 +171,8 @@ def study_design():
              "cosine score. No labels enter the ranking function.")
 
 
-header()
-with st.container(key="navigation"):
-    page = st.radio("View", ["Retrieval", "Results", "Methodology"], horizontal=True, label_visibility="collapsed")
-{"Retrieval": retrieval, "Results": comparison, "Methodology": methods}[page]()
+page = header()
+{"Retrieval": retrieval, "Evaluation": comparison, "Methodology": methods}[page]()
 st.divider()
 st.caption("Research and educational use. Class agreement describes retrieval relevance and has no diagnostic interpretation.")
 st.caption("Study data from [Kvasir v1](https://datasets.simula.no//kvasir/). "

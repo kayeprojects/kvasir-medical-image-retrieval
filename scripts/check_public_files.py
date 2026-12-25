@@ -11,7 +11,7 @@ import sys
 
 ROOT_FILES = {
     ".gitattributes", ".gitignore", "CITATION.cff", "Kvasir_Retrieval.ipynb",
-    "README.md", "app.py", "local_gallery.html", "requirements.txt",
+    "README.md", "app.py", "local_gallery.html", "requirements.txt", "Start Image Lab.cmd",
 }
 EXACT_FILES = {
     ".streamlit/config.toml", ".github/workflows/public-files.yml",
